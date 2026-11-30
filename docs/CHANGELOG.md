@@ -1,6 +1,6 @@
 # Changelog
 
-Key decisions, the discussions that shaped them, and the changes that followed. Current behaviour is defined in [SPEC.md](SPEC.md) and structure in [ARCHITECTURE.md](ARCHITECTURE.md); the plan made before any code is [spec/00-initial-plan.md](spec/00-initial-plan.md). Entries marked **[evidence]** were confirmed by an independent check (a failing test, a deliberate mutation, or reading library source) rather than taken on trust.
+Key decisions, the discussions that shaped them, and the changes that followed. Current behaviour is defined in [SPEC.md](SPEC.md) and structure in [ARCHITECTURE.md](ARCHITECTURE.md); the plan made before any code is [history/initial-plan.md](history/initial-plan.md). Entries marked **[evidence]** were confirmed by an independent check (a failing test, a deliberate mutation, or reading library source) rather than taken on trust.
 
 ## Key decisions
 

@@ -1,7 +1,7 @@
 # Specification: Assistance Funding MCP Server
 
 > **Version 1.0 · reconciled with the implementation.**
-> - The plan written before any code is [spec/00-initial-plan.md](spec/00-initial-plan.md).
+> - The plan written before any code is [history/initial-plan.md](history/initial-plan.md).
 > - Significant changes since then, with reasons: [CHANGELOG.md](CHANGELOG.md).
 > - Related: [ARCHITECTURE.md](ARCHITECTURE.md) (how it is built), [tool-schemas.json](tool-schemas.json) (generated tool schemas), [TRACEABILITY.md](TRACEABILITY.md) (generated requirement → code → test map).
 
