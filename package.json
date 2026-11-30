@@ -1,0 +1,40 @@
+{
+  "name": "nonprofit-assistance-funding-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless multi-tenant MCP server for nonprofit emergency assistance funding",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/src/index.js",
+    "dev": "tsx --env-file-if-exists=.env src/index.ts",
+    "db:reset": "tsx --env-file-if-exists=.env scripts/reset-db.ts",
+    "demo": "tsx --env-file-if-exists=.env scripts/demo-client.ts",
+    "dump-schemas": "tsx --env-file-if-exists=.env scripts/dump-schemas.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run trace && npm test",
+    "trace": "tsx scripts/trace.ts",
+    "test:report": "vitest run --reporter=default --reporter=json --outputFile.json=.vitest-results.json; tsx scripts/test-report.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "eslint": "10.16.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
