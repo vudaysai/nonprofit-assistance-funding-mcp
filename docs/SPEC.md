@@ -3,8 +3,7 @@
 > **Version 1.0 · reconciled with the implementation.**
 > - The plan written before any code is [spec/00-initial-plan.md](spec/00-initial-plan.md).
 > - Significant changes since then, with reasons: [CHANGELOG.md](CHANGELOG.md).
-> - Related: [ARCHITECTURE.md](ARCHITECTURE.md) (how it is built), [tool-schemas.json](tool-schemas.json) (generated
->   tool schemas), [TRACEABILITY.md](TRACEABILITY.md) (generated requirement → code → test map).
+> - Related: [ARCHITECTURE.md](ARCHITECTURE.md) (how it is built), [tool-schemas.json](tool-schemas.json) (generated tool schemas), [TRACEABILITY.md](TRACEABILITY.md) (generated requirement → code → test map).
 
 ## 1. Requirements
 
@@ -139,8 +138,7 @@ An AI assistant always acts **as exactly one staff member** and has no permissio
   3. It computes available from committed data.
   4. It updates the request only `WHERE status = 'PENDING'`.
 
-  Competing approvals on one fund therefore run one at a time, and different funds don't wait for each other
-  (see [ARCHITECTURE §4](ARCHITECTURE.md)).
+  Competing approvals on one fund therefore run one at a time, and different funds don't wait for each other (see [ARCHITECTURE §4](ARCHITECTURE.md)).
 
 ### Validation
 
@@ -162,8 +160,7 @@ An AI assistant always acts **as exactly one staff member** and has no permissio
   - Same key and the same normalised input: the original result, with its current state, and `replayed: true`.
   - Same key with different input (or, for payments, a different request): `IDEMPOTENCY_CONFLICT`.
   - Concurrent duplicates are settled by unique constraints, so only one row is ever written.
-- **Approve and reject** are protected by the status check: a repeat returns `INVALID_TRANSITION` with
-  `current_status` and has no further effect. A client that lost a response calls `get_request` to learn the outcome.
+- **Approve and reject** are protected by the status check: a repeat returns `INVALID_TRANSITION` with `current_status` and has no further effect. A client that lost a response calls `get_request` to learn the outcome.
 
 ### Order of checks and error codes
 
@@ -201,9 +198,7 @@ The first failure wins, and every failure leaves all business state unchanged.
 | `payments` | `id`, `request_id` (**unique**), `amount_cents`, `reference`, `recorded_by`, `idempotency_key` | One per request; the amount is copied from the request |
 | `audit_events` | Request, actor, action, from/to status, amount, note, time | Append-only history of successful actions |
 
-- **Ownership:** every row carries `nonprofit_id`. Foreign keys are composite, e.g.
-  `(nonprofit_id, fund_id) → funds(nonprofit_id, id)`, so no row can point at another nonprofit's data.
-  Row-level security filters every table by the transaction's nonprofit.
+- **Ownership:** every row carries `nonprofit_id`. Foreign keys are composite, e.g. `(nonprofit_id, fund_id) → funds(nonprofit_id, id)`, so no row can point at another nonprofit's data. Row-level security filters every table by the transaction's nonprofit.
 - **Immutability:** the runtime role may update only lifecycle columns, and a trigger rejects edits to business fields and any illegal status change.
 - **Money:** `BIGINT` cents with `CHECK (> 0)`, parsed from decimal strings without floating point. Output gives `{cents, amount: "300.00", currency: "USD"}`.
 - **IDs:** prefixed text. Generated IDs are `req_<uuid>` and `pay_<uuid>`; seeded fixtures have readable IDs.
@@ -248,8 +243,7 @@ Full input and output JSON schemas: [tool-schemas.json](tool-schemas.json), gene
 | `request:decide` (approve, reject) | — | ✅ | — |
 | `payment:record` | — | — | ✅ |
 
-The matrix lives in `src/domain/permissions.ts` and is checked in the services **before** any data is read, so
-`FORBIDDEN` reveals nothing about which records exist.
+The matrix lives in `src/domain/permissions.ts` and is checked in the services **before** any data is read, so `FORBIDDEN` reveals nothing about which records exist.
 
 **Nonprofit boundaries,** enforced in three independent layers:
 1. Every query filters on the caller's `nonprofit_id`.
@@ -325,9 +319,7 @@ All money values refer to the seeded funds: `fund_cb_emergency` holds $10,000 an
   - test from a fresh clone.
 - **Evidence:** corrections and checks are logged in the changelog with **[evidence]** tags.
 
-**What actually happened:** T1–T8 were built in one AI-assisted session, with the gates above run at
-each step. The changes from the plan found along the way are in the changelog. The code is being moved into the
-submission repository **one commit per task**, in this order, with the gate result in each commit message.
+**What actually happened:** T1–T8 were built in one AI-assisted session, with the gates above run at each step. The changes from the plan found along the way are in the changelog. The code is being moved into the submission repository **one commit per task**, in this order, with the gate result in each commit message.
 
 ## 8. Production security (HTTP-hosted server, not built)
 
@@ -393,4 +385,5 @@ Each question has the assumption used so the work could proceed.
   - covering index for the approval sum;
   - `(nonprofit_id, seq)` index for listing;
   - lock and statement timeouts.
-- **HTTP transport with OAuth** cancellations and partial payments if the business asks.
+- **HTTP transport with OAuth.**
+- **Cancellations and partial payments,** if the business asks.

@@ -1,15 +1,12 @@
 # Initial plan (pre-implementation)
 
-> This is the plan agreed in the AI-assisted planning session *before any code was written*.
-> It was written to this file later, condensed but not updated: decisions that changed afterwards are recorded
-> in [`../CHANGELOG.md`](../CHANGELOG.md), and the current, reconciled specification is [`../SPEC.md`](../SPEC.md).
+> This is the plan agreed in the AI-assisted planning session *before any code was written*. It was written to this file later, condensed but not updated: decisions that changed afterwards are recorded in [`../CHANGELOG.md`](../CHANGELOG.md), and the current, reconciled specification is [`../SPEC.md`](../SPEC.md).
 
 The plan went through three rounds.
 
 ## Round 1: first plan
 
-- **Language:** TypeScript on Node. It is the reference MCP SDK, supports zod input and output schemas, and is the
-  language the author knows best for the live interview change. Python with FastMCP was considered as an equally valid alternative.
+- **Language:** TypeScript on Node. It is the reference MCP SDK, supports zod input and output schemas, and is the language the author knows best for the live interview change. Python with FastMCP was considered as an equally valid alternative.
 - **Stack:**
   - `@modelcontextprotocol/sdk`;
   - zod;
@@ -41,10 +38,8 @@ The plan went through three rounds.
   - `record_payment`
   - `get_request`
   - `list_requests`
-- **Data model:** `nonprofits`, `staff`, `participants`, `funds`, `assistance_requests`, `payments`
-  (with `UNIQUE(request_id)`) and an append-only `audit_events` table.
-- **Seed data:** two fictional nonprofits, each with staff for every role, about 4 participants, a $10,000 fund
-  (reproducing the brief's example) and a small $500 fund (for insufficient-funds and race tests).
+- **Data model:** `nonprofits`, `staff`, `participants`, `funds`, `assistance_requests`, `payments` (with `UNIQUE(request_id)`) and an append-only `audit_events` table.
+- **Seed data:** two fictional nonprofits, each with staff for every role, about 4 participants, a $10,000 fund (reproducing the brief's example) and a small $500 fund (for insufficient-funds and race tests).
 - **Tests:**
   - unit;
   - integration against a real database, where every failure case asserts state is unchanged;
@@ -67,12 +62,9 @@ The plan went through three rounds.
 
 ## Round 2: re-review (gaps found before coding)
 
-- **SQLite foreign keys:** they are off unless `PRAGMA foreign_keys = ON` is set on each connection, so composite
-  keys would have been silently ignored. WAL mode and `busy_timeout` were also needed.
-- **Unknown arguments:** zod silently drops unknown keys, so `role` or `nonprofit_id` arguments would pass unnoticed.
-  Decision: strict input schemas that reject unknown keys.
-- **Audit on failure:** writing failed attempts to the audit table would itself be a state change.
-  Decision: failures are logged to stderr only, and tests snapshot every table before and after.
+- **SQLite foreign keys:** they are off unless `PRAGMA foreign_keys = ON` is set on each connection, so composite keys would have been silently ignored. WAL mode and `busy_timeout` were also needed.
+- **Unknown arguments:** zod silently drops unknown keys, so `role` or `nonprofit_id` arguments would pass unnoticed. Decision: strict input schemas that reject unknown keys.
+- **Audit on failure:** writing failed attempts to the audit table would itself be a state change. Decision: failures are logged to stderr only, and tests snapshot every table before and after.
 - **Immutability:** a database trigger blocks edits to amount, fund, participant, purpose and creator.
 - **Order of checks:** identity → role → validation → nonprofit-scoped lookup → state and funds.
 - **Retry keys:** scoped per nonprofit + staff member + operation; a replay returns the *current* state.
@@ -80,8 +72,7 @@ The plan went through three rounds.
 - **More race tests:** approve vs reject, and pay vs pay.
 - **Logging:** a `no-console` lint rule, and an end-to-end check that stdout is clean.
 - **Client configuration:** both an MCP client config and a demo script.
-- **Interview readiness:** requirement IDs in code comments; the state machine and permission matrix kept as data
-  tables; a decisions-and-alternatives table.
+- **Interview readiness:** requirement IDs in code comments; the state machine and permission matrix kept as data tables; a decisions-and-alternatives table.
 - **Delegation rules for the build model:**
   - one task per commit;
   - no edits to the spec, with disagreements logged as "needs decision";
@@ -96,8 +87,7 @@ The plan went through three rounds.
   - row-level security, as a second, database-enforced tenant boundary;
   - column-level grants for immutability;
   - real interleaving inside one process, because `pg` is asynchronous.
-- **Atomic approval:** lock the fund row, sum the balances **after** taking the lock, then make a guarded update.
-  The default isolation level (READ COMMITTED) is enough.
+- **Atomic approval:** lock the fund row, sum the balances **after** taking the lock, then make a guarded update. The default isolation level (READ COMMITTED) is enough.
 - **Database roles:** an owner role for migrations, and a least-privileged runtime role (no superuser, no RLS bypass).
   - The tenant is set per transaction with `set_config(…, true)`.
   - Staff identity is resolved through a narrow `SECURITY DEFINER` function.
