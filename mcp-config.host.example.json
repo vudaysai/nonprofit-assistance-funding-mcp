@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "assistance-caseworker": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/nonprofit-assistance-funding-mcp/dist/src/index.js"
+      ],
+      "env": {
+        "STAFF_ID": "staff_cb_caseworker",
+        "DATABASE_URL": "postgres://app_runtime:app_runtime_local_only@127.0.0.1:55432/assistance_funding"
+      }
+    },
+    "assistance-manager": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/nonprofit-assistance-funding-mcp/dist/src/index.js"
+      ],
+      "env": {
+        "STAFF_ID": "staff_cb_manager",
+        "DATABASE_URL": "postgres://app_runtime:app_runtime_local_only@127.0.0.1:55432/assistance_funding"
+      }
+    },
+    "assistance-finance": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/nonprofit-assistance-funding-mcp/dist/src/index.js"
+      ],
+      "env": {
+        "STAFF_ID": "staff_cb_finance",
+        "DATABASE_URL": "postgres://app_runtime:app_runtime_local_only@127.0.0.1:55432/assistance_funding"
+      }
+    }
+  }
+}

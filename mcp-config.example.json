@@ -1,0 +1,49 @@
+{
+  "mcpServers": {
+    "assistance-caseworker": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "/ABSOLUTE/PATH/TO/nonprofit-assistance-funding-mcp/compose.yaml",
+        "run",
+        "--rm",
+        "-i",
+        "-T",
+        "-e",
+        "STAFF_ID=staff_cb_caseworker",
+        "app"
+      ]
+    },
+    "assistance-manager": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "/ABSOLUTE/PATH/TO/nonprofit-assistance-funding-mcp/compose.yaml",
+        "run",
+        "--rm",
+        "-i",
+        "-T",
+        "-e",
+        "STAFF_ID=staff_cb_manager",
+        "app"
+      ]
+    },
+    "assistance-finance": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "/ABSOLUTE/PATH/TO/nonprofit-assistance-funding-mcp/compose.yaml",
+        "run",
+        "--rm",
+        "-i",
+        "-T",
+        "-e",
+        "STAFF_ID=staff_cb_finance",
+        "app"
+      ]
+    }
+  }
+}
