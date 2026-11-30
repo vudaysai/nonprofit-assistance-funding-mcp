@@ -1,0 +1,60 @@
+name: assistance-funding
+
+x-app-env: &app-env
+  # Runtime connects as the least-privileged app_runtime role (RLS applies).
+  DATABASE_URL: postgres://app_runtime:app_runtime_local_only@db:5432/assistance_funding
+  # Admin connection is used only by the reset command and the test harness.
+  DATABASE_ADMIN_URL: postgres://postgres:postgres@db:5432/postgres
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # MCP server image. Not started by `up`; MCP clients launch it per session:
+  #   docker compose run --rm -i -T -e STAFF_ID=staff_cb_manager app
+  app:
+    build:
+      context: .
+      target: runtime
+    image: nonprofit-assistance-funding-mcp:0.1.0
+    profiles: ["app"]
+    init: true
+    stdin_open: true
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Dev tooling image: tests, lint, typecheck.
+  dev:
+    build:
+      context: .
+      target: dev
+    image: nonprofit-assistance-funding-mcp-dev:0.1.0
+    profiles: ["dev"]
+    init: true
+    environment:
+      <<: *app-env
+      TEST_DATABASE_URL: postgres://app_runtime:app_runtime_local_only@db:5432/assistance_funding_test
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@db:5432/postgres
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
