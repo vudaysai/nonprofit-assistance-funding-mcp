@@ -3,7 +3,11 @@ import { fixtureIdentityResolver } from './auth/identity.js';
 import { loadServerConfig } from './config.js';
 import { createPool, type Pool } from './db/pool.js';
 import { createLogger, type Logger } from './logger.js';
+import { trackPendingRequests } from './mcp/drain.js';
 import { createMcpServer } from './mcp/server.js';
+
+/** [REQ-MCP-04] Longest time shutdown waits for calls already in progress. */
+const SHUTDOWN_GRACE_MS = 10_000;
 
 /** stdio entry point. Normal startup never creates or seeds data (see db:reset). */
 async function main(): Promise<void> {
@@ -30,20 +34,28 @@ async function main(): Promise<void> {
   const server = createMcpServer({ pool, resolveActor }, logger);
   const transport = new StdioServerTransport();
 
+  await server.connect(transport);
+  const pending = trackPendingRequests(transport);
+
+  // [REQ-MCP-04] Finish calls already in progress and write their replies
+  // before closing; a hung call cannot hold the process open past the limit.
   let closing = false;
   const shutdown = async (reason: string) => {
     if (closing) return;
     closing = true;
     logger.info({ reason }, 'shutting down');
+    if (!(await pending.idle(SHUTDOWN_GRACE_MS))) {
+      logger.warn({ grace_ms: SHUTDOWN_GRACE_MS }, 'calls still in progress at shutdown limit; exiting anyway');
+    }
     await server.close().catch(() => undefined);
     await pool.end().catch(() => undefined);
+    await new Promise<void>((resolve) => process.stdout.write('', () => resolve()));
     process.exit(0);
   };
   process.stdin.on('end', () => void shutdown('stdin closed'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
-  await server.connect(transport);
   logger.info('MCP server ready on stdio');
 }
 

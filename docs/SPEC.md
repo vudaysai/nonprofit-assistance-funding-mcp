@@ -105,6 +105,7 @@ An AI assistant always acts **as exactly one staff member** and has no permissio
 | REQ-MCP-01 | Tools are discoverable, with strict input schemas, output schemas and annotations. | Tests |
 | REQ-MCP-02 | Successful calls return structured results; errors are `isError` results. | Tests |
 | REQ-MCP-03 | stdout carries only MCP protocol messages; logs go to stderr and never contain stored text. | Tests |
+| REQ-MCP-04 | When the client closes stdin (or the process gets SIGINT/SIGTERM), calls already in progress finish and their results are written before the server exits, within a 10-second limit. | Tests |
 | REQ-OPS-01 | A repeatable setup/reset command, separate from startup, recreates the schema and identical seed data. | Tests |
 | REQ-OPS-02 | Local stdio support, pinned dependencies, and seed data for two nonprofits with participants, funds and staff fixtures. | Inspection: `package.json` exact versions + lockfile, pinned image tags, `src/db/fixtures.ts`, `mcp-config*.example.json` |
 <!-- requirements:end -->
@@ -286,6 +287,7 @@ All money values refer to the seeded funds: `fund_cb_emergency` holds $10,000 an
 | AC-14 | The amounts `"0.00"`, `"1.005"`, `"1e3"` and the number `12` | Rejected, nothing changed | REQ-VAL-01, REQ-VAL-02 |
 | AC-15 | Create for an inactive participant | `PARTICIPANT_INACTIVE` | REQ-REQ-02 |
 | AC-16 | Reset twice | Identical seed data; no requests | REQ-OPS-01 |
+| AC-17 | A client sends `create_assistance_request` and `whoami`, then closes stdin immediately | Both replies are written; the created request exists in the database; the server exits with code 0 | REQ-MCP-04 |
 
 ## 7. Implementation methodology
 
